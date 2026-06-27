@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cartilha Pedagógica: Jogos no Ensino da Matemática</title>
+    <!-- Tailwind CSS para Estilização Ágil e Moderna -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts para Tipografia Premium -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Plus+Jakarta+Sans:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+    <!-- FontAwesome para Ícones Didáticos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* Tipografia Personalizada */
+        h1, .font-display {
+            font-family: 'Cinzel', serif;
+        }
+        h2, h3, .font-title {
+            font-family: 'Playfair Display', serif;
+        }
+        body, p, li, span, button {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Estrutura 3D do Livro */
+        .book-wrapper {
+            perspective: 2000px;
+        }
+
+        .book {
+            position: relative;
+            width: 900px;
+            height: 580px;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        /* Folha do Livro (Leaf) */
+        .leaf {
+            position: absolute;
+            width: 450px;
+            height: 580px;
+            top: 0;
+            right: 0;
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.1s ease;
+            cursor: pointer;
+        }
+
+        /* Lados da Folha */
+        .page-side {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            backface-visibility: hidden;
+            background-color: #fcfbf7;
+            padding: 35px 40px;
+            box-shadow: inset 3px 0 20px rgba(0, 0, 0, 0.04), inset -3px 0 10px rgba(0, 0, 0, 0.02);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Página Ímpar (Direita) - Lado da frente da folha */
+        .page-side.front {
+            border-radius: 0 15px 15px 0;
+            border-right: 1px solid rgba(0, 0, 0, 0.08);
+            transform: rotateY(0deg);
+        }
+
+        /* Página Par (Esquerda) - Lado de trás da folha */
+        .page-side.back {
+            border-radius: 15px 0 0 15px;
+            border-left: 1px solid rgba(0, 0, 0, 0.08);
+            transform: rotateY(180deg);
+        }
+
+        /* Efeito de sombreamento de dobra central do livro (Hinge) */
+        .page-side.front::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 25px;
+            height: 100%;
+            background: linear-gradient(to right, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.0) 100%);
+            pointer-events: none;
+        }
+
+        .page-side.back::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 25px;
+            height: 100%;
+            background: linear-gradient(to left, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.0) 100%);
+            pointer-events: none;
+        }
+
+        /* Folha Virada (Flipped) */
+        .leaf.flipped {
+            transform: rotateY(-180deg);
+        }
+
+        /* Textura suave de papel */
+        .paper-texture {
+            background-image: radial-gradient(rgba(0, 0, 0, 0.015) 1px, transparent 0),
+                              radial-gradient(rgba(0, 0, 0, 0.01) 1px, transparent 0);
+            background-size: 8px 8px;
+            background-position: 0 0, 4px 4px;
+        }
+
+        /* Capa Tridimensional */
+        .cover-front {
+            background: linear-gradient(135deg, #102a43 0%, #1e3a8a 100%);
+            border-right: 4px solid #b59247;
+            color: #f7f9fa;
+        }
+
+        .cover-front::after {
+            content: '';
+            position: absolute;
+            top: 2%;
+            left: 2%;
+            right: 2%;
+            bottom: 2%;
+            border: 1px solid rgba(181, 146, 71, 0.4);
+            pointer-events: none;
+        }
+
+        .cover-back {
+            background: linear-gradient(135deg, #1e3a8a 0%, #102a43 100%);
+            border-left: 4px solid #b59247;
+            color: #f7f9fa;
+        }
+
+        .cover-back::after {
+            content: '';
+            position: absolute;
+            top: 2%;
+            left: 2%;
+            right: 2%;
+            bottom: 2%;
+            border: 1px solid rgba(181, 146, 71, 0.4);
+            pointer-events: none;
+        }
+
+        /* Sombra abaixo do livro aberto */
+        .book-shadow {
+            position: absolute;
+            bottom: -35px;
+            left: 5%;
+            width: 90%;
+            height: 30px;
+            background: radial-gradient(ellipse at center, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Efeito de orelha / canto dobrado na passagem do mouse */
+        .page-corner {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, transparent 50%, rgba(0, 0, 0, 0.08) 50%, rgba(0, 0, 0, 0.15) 100%);
+            border-radius: 15px 0 0 0;
+            transition: all 0.3s ease;
+        }
+
+        .leaf:not(.flipped):hover .page-corner {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, transparent 50%, rgba(181, 146, 71, 0.3) 50%, rgba(181, 146, 71, 0.5) 100%);
+        }
+
+        /* Esconder barra de rolagem */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 min-height-screen flex flex-col justify-between items-center py-6 px-4 overflow-x-hidden paper-texture">
+
+    <!-- Top Bar / Header -->
+    <header class="text-center mb-4 z-10">
+        <span class="text-amber-500 font-semibold tracking-widest text-xs uppercase block mb-1">Inovação Pedagógica</span>
+        <h1 class="text-white text-3xl font-bold tracking-tight">O Lúdico na Matemática</h1>
+        <p class="text-slate-400 text-sm mt-1">Navegue pelas páginas clicando nas bordas ou utilizando os controles inferiores.</p>
+    </header>
+
+    <!-- Interactive Book Area -->
+    <main class="relative flex justify-center items-center my-auto z-10 w-full max-w-5xl">
+        <div class="book-shadow"></div>
+        <div class="book-wrapper">
+            <div id="book" class="book">
+                
+                <!-- LEAF 0 (Cover - Front & Back) -->
+                <div class="leaf z-40" id="leaf0">
+                    <!-- COVER FRONT -->
+                    <div class="page-side cover-front flex flex-col justify-between items-center text-center p-8 relative">
+                        <div class="w-full border-b border-amber-500/30 pb-4">
+                            <span class="text-xs uppercase tracking-widest text-amber-400 font-bold">Cartilha Didática Oficial</span>
+                        </div>
+                        
+                        <div class="my-auto py-4">
+                            <div class="flex justify-center mb-6">
+                                <span class="text-5xl text-amber-400 animate-pulse"><i class="fa-solid fa-compass-drafting"></i></span>
+                            </div>
+                            <h2 class="text-3xl font-extrabold tracking-wide leading-tight text-white mb-4 uppercase">
+                                Jogos no Ensino<br>da Matemática
+                            </h2>
+                            <div class="h-[2px] w-24 bg-amber-500 mx-auto my-4"></div>
+                            <p class="text-slate-300 text-sm max-w-xs mx-auto italic">
+                                Estratégias inovadoras, engajamento e as bases metodológicas do lúdico no Ensino Médio.
+                            </p>
+                        </div>
+
+                        <div class="w-full text-center border-t border-amber-500/30 pt-4 flex justify-between items-center text-[11px] text-amber-400">
+                            <span>SÉRIE BNCC ATIVA</span>
+                            <span>ANO LETIVO 2026</span>
+                        </div>
+                        <div class="page-corner"></div>
+                    </div>
+                    
+                    <!-- PAGE 1 (Introduction) -->
+                    <div class="page-side back bg-[#fcfbf7] text-slate-800">
+                        <div class="flex justify-between items-center border-b border-slate-200 pb-2 mb-4">
+                            <span class="text-xs font-bold text-blue-900 uppercase">Introdução</span>
+                            <span class="text-xs font-semibold text-slate-400">Pág. 01</span>
+                        </div>
+                        
+                        <div class="flex-grow flex flex-col justify-center">
+                            <h3 class="text-2xl font-bold text-blue-900 mb-4">O Grande Desafio do Ensino Médio</h3>
+                            <p class="text-slate-600 text-sm leading-relaxed mb-4 text-justify">
+                                O Ensino Médio exige uma transição desafiadora: conectar a alta abstração dos conteúdos (funções, matrizes, geometria espacial) ao cotidiano prático e ao interesse natural de adolescentes saturados pela exposição puramente verbal.
+                            </p>
+                            <p class="text-slate-600 text-sm leading-relaxed mb-4 text-justify">
+                                Trazer os <span class="font-bold text-blue-950">jogos matemáticos</span> para a sala de aula não significa desvalorizar o rigor científico, mas abrir uma porta de entrada para a experimentação de conceitos, permitindo que a teoria se ancore na reflexão ativa.
+                            </p>
+                            
+                            <div class="bg-blue-50 border-l-4 border-blue-800 p-3 rounded-r-md mt-2">
+                                <p class="text-xs text-blue-900 font-semibold mb-1">🎯 Objetivo Principal:</p>
+                                <p class="text-xs text-blue-950 italic m-0">Orientar professores a transformar a aula expositiva tradicional em uma oficina de descoberta e experimentação lúdica estruturada.</p>
+                            </div>
+                        </div>
+
+                        <div class="text-[10px] text-slate-400 text-center border-t border-slate-200 pt-2 mt-4">
+                            Cartilha de Metodologias Ativas • Matemática
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LEAF 1 (Page 2 & Page 3) -->
+                <div class="leaf z-30" id="leaf1">
+                    <!-- PAGE 2 (Theories of Play) -->
+                    <div class="page-side front bg-[#fcfbf7] text-slate-800">
+                        <div class="flex justify-between items-center border-b border-slate-200 pb-2 mb-4">
+                            <span class="text-xs font-bold text-blue-900 uppercase">Bases Teóricas</span>
+                            <span class="text-xs font-semibold text-slate-400">Pág. 02</span>
+                        </div>
+
+                        <div class="flex-grow flex flex-col justify-center">
+                            <h3 class="text-2xl font-bold text-blue-900 mb-4">Por que o Lúdico Funciona?</h3>
+                            <p class="text-slate-600 text-xs leading-relaxed mb-4 text-justify">
+                                Do ponto de vista neurológico e psicológico, o ato de jogar ativa centros de recompensa, reduzindo drasticamente o estresse e a chamada "ansiedade matemática".
+                            </p>
+                            
+                            <div class="space-y-3">
+                                <div class="flex gap-3">
+                                    <div class="text-amber-600 text-lg"><i class="fa-solid fa-users"></i></div>
+                                    <div>
+                                        <h4 class="text-xs font-bold text-slate-800">Lev Vygotsky & A ZDP</h4>
+                                        <p class="text-slate-500 text-[11px] leading-snug">O jogo estimula a Zona de Desenvolvimento Proximal. Através da interação, um aluno auxilia o outro na formulação conceitual coletiva.</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-3">
+                                    <div class="text-amber-600 text-lg"><i class="fa-solid fa-puzzle-piece"></i></div>
+                                    <div>
+                                        <h4 class="text-xs font-bold text-slate-800">Jean Piaget & A Assimilação</h4>
+                                        <p class="text-slate-500 text-[11px] leading-snug">O jogo funciona como um assimilador ativo de esquemas matemáticos mentais complexos de maneira empírica.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-[10px] text-slate-400 text-center border-t border-slate-200 pt-2 mt-4">
+                            Cartilha de Metodologias Ativas • Matemática
+                        </div>
+                        <div class="page-corner"></div>
+                    </div>
+
+                    <!-- PAGE 3 (Problem Solving) -->
+                    <div class="page-side back bg-[#fcfbf7] text-slate-800">
+                        <div class="flex justify-between items-center border-b border-slate-200 pb-2 mb-4">
+                            <span class="text-xs font-bold text-blue-900 uppercase">Metodologia</span>
+                            <span class="text-xs font-semibold text-slate-400">Pág. 03</span>
+                        </div>
+
+                        <div class="flex-grow flex flex-col justify-center">
+                            <h3 class="text-2xl font-bold text-blue-900 mb-3">O Status Construtivo do Erro</h3>
+                            <p class="text-slate-600 text-sm leading-relaxed mb-4 text-justify">
+                                No jogo de regras, o erro não é punitivo. Ele é um feedback imediato e transparente que força o aluno a repensar sua estratégia algebricamente.
+                            </p>
+                            
+                            <div class="bg-amber-50 border-l-4 border-amber-500 p-3 rounded-r-md">
+                                <h4 class="text-xs font-bold text-amber-900 mb-1">A Metodologia da Resolução de Problemas:</h4>
+                                <ol class="list-decimal list-inside text-xs text-amber-950 space-y-1">
+                                    <li>O jogo é o gerador do problema central.</li>
+                                    <li>Alunos criam estratégias, jogadas e predições.</li>
+                                    <li>O professor atua como arquiteto e provocador de conexões, não apenas conferencista.</li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <div class="text-[10px] text-slate-400 text-center border-t border-slate-200 pt-2 mt-4">
+                            Cartilha de Metodologias Ativas • Matemática
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LEAF 2 (Page 4 & Page 5) -->
+                <div class="leaf z-20" id="leaf2">
+                    <!-- PAGE 4 (Enigma de Funções) -->
+                    <div class="page-side front bg-[#fcfbf7] text-slate-800">
+                        <div class="flex justify-between items-center border-b border-slate-200 pb-2 mb-4">
+                            <span class="text-xs font-bold text-blue-900 uppercase">Jogo Prático</span>
+                            <span class="text-xs font-semibold text-slate-400">Pág. 04</span>
+                        </div>
+
+                        <div class="flex-grow flex flex-col justify-center">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span class="bg-indigo-100 text-indigo-800 text-sm px-2.5 py-1 rounded-md font-bold"><i class="fa-solid fa-gamepad mr-1"></i> JOGO 1</span>
+                                <h3 class="text-xl font-bold text-blue-900 m-0">Enigma de Funções</h3>
+                            </div>
+                            
+                            <p class="text-slate-600 text-xs leading-relaxed mb-3 text-justify">
+                                <strong>Assunto:</strong> Funções Quadráticas (1º Ano do Ensino Médio).
+                            </p>
+                            
+                            <p class="text-slate-600 text-xs leading-relaxed mb-3 text-justify">
+                                <strong>Dinâmica:</strong> Inspirado no clássico "Quem é Quem?", estudantes jogam em duplas. Cada um possui um catálogo de gráficos de parábolas. O oponente escolhe secretamente uma função real. Através de perguntas conceituais de sim/não, as variáveis são refinadas.
+                            </p>
+
+                            <div class="bg-indigo-50 border border-indigo-200 p-2.5 rounded-md mt-1">
+                                <h4 class="text-xs font-bold text-indigo-900 mb-1">Exemplos de Perguntas Estratégicas:</h4>
+                                <ul class="text-[11px] text-indigo-950 space-y-1">
+                                    <li><i class="fa-solid fa-circle-chevron-right text-indigo-500 mr-1"></i> "A parábola tem concavidade voltada para cima ($a > 0$)?"</li>
+                                    <li><i class="fa-solid fa-circle-chevron-right text-indigo-500 mr-1"></i> "O vértice está situado no quarto quadrante?"</li>
+                                    <li><i class="fa-solid fa-circle-chevron-right text-indigo-500 mr-1"></i> "O delta ($\Delta$) da equação é maior que zero?"</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="text-[10px] text-slate-400 text-center border-t border-slate-200 pt-2 mt-4">
+                            Cartilha de Metodologias Ativas • Matemática
+                        </div>
+                        <div class="page-corner"></div>
+                    </div>
+
+                    <!-- PAGE 5 (Batalha Trigonometrica) -->
+                    <div class="page-side back bg-[#fcfbf7] text-slate-800">
+                        <div class="flex justify-between items-center border-b border-slate-200 pb-2 mb-4">
+                            <span class="text-xs font-bold text-blue-900 uppercase">Jogo Prático</span>
+                            <span class="text-xs font-semibold text-slate-400">Pág. 05</span>
+                        </div>
+
+                        <div class="flex-grow flex flex-col justify-center">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span class="bg-rose-100 text-rose-800 text-sm px-2.5 py-1 rounded-md font-bold"><i class="fa-solid fa-gamepad mr-1"></i> JOGO 2</span>
+                                <h3 class="text-xl font-bold text-blue-900 m-0">Batalha Naval Circular</h3>
+                            </div>
+                            
+                            <p class="text-slate-600 text-xs leading-relaxed mb-3 text-justify">
+                                <strong>Assunto:</strong> Trigonometria no Ciclo Trigonométrico (2º Ano).
+                            </p>
+                            
+                            <p class="text-slate-600 text-xs leading-relaxed mb-3 text-justify">
+                                <strong>Dinâmica:</strong> Jogadores colocam frotas de embarcações nas coordenadas polares do ciclo trigonométrico (ângulos notáveis, graus e radianos). Os disparos são feitos resolvendo expressões rápidas de seno, cosseno e tangente.
+                            </p>
+
+                            <div class="bg-rose-50 border border-rose-200 p-2.5 rounded-md mt-1">
+                                <h4 class="text-xs font-bold text-rose-900 mb-1">Mecânica do Jogo:</h4>
+                                <ul class="text-[11px] text-rose-950 space-y-1">
+                                    <li><i class="fa-solid fa-check text-rose-600 mr-1"></i> Tabuleiro circular demarcado em setores de $30^\circ$, $45^\circ$, $60^\circ$ e simétricos.</li>
+                                    <li><i class="fa-solid fa-check text-rose-600 mr-1"></i> Cartas de Tiro de Combate como "Atirar em $\cos(120^\circ)$" ou "seno de $5\pi/6$".</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="text-[10px] text-slate-400 text-center border-t border-slate-200 pt-2 mt-4">
+                            Cartilha de Metodologias Ativas • Matemática
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LEAF 3 (Page 6 & Back Cover) -->
+                <div class="leaf z-10" id="leaf3">
+                    <!-- PAGE 6 (Implementation Roadmap) -->
+                    <div class="page-side front bg-[#fcfbf7] text-slate-800">
+                        <div class="flex justify-between items-center border-b border-slate-200 pb-2 mb-4">
+                            <span class="text-xs font-bold text-blue-900 uppercase">Roteiro do Professor</span>
+                            <span class="text-xs font-semibold text-slate-400">Pág. 06</span>
+                        </div>
+
+                        <div class="flex-grow flex flex-col justify-center">
+                            <h3 class="text-lg font-bold text-blue-900 mb-2">Estrutura de Aplicação em Aula</h3>
+                            
+                            <!-- Mini Roadmap Table -->
+                            <div class="text-[11px] border border-slate-200 rounded-md overflow-hidden bg-white mb-2 shadow-sm">
+                                <div class="bg-slate-100 font-bold border-b border-slate-200 p-1.5 flex text-slate-700">
+                                    <div class="w-1/3">Etapa</div>
+                                    <div class="w-2/3">Ação Principal</div>
+                                </div>
+                                <div class="p-1.5 border-b border-slate-100 flex">
+                                    <div class="w-1/3 font-semibold text-blue-900">1. Preparo</div>
+                                    <div class="w-2/3 text-slate-600">Revisar as regras e conceitos de partida.</div>
+                                </div>
+                                <div class="p-1.5 border-b border-slate-100 flex">
+                                    <div class="w-1/3 font-semibold text-blue-900">2. Ação</div>
+                                    <div class="w-2/3 text-slate-600">Alunos em grupos jogam. Professor medeia sem guiar.</div>
+                                </div>
+                                <div class="p-1.5 border-b border-slate-100 flex">
+                                    <div class="w-1/3 font-semibold text-blue-900">3. Síntese</div>
+                                    <div class="w-2/3 text-slate-600">Exercício individual relacionando a dinâmica ao modelo algébrico.</div>
+                                </div>
+                                <div class="p-1.5 flex">
+                                    <div class="w-1/3 font-semibold text-blue-900">4. Avaliação</div>
+                                    <div class="w-2/3 text-slate-600">Validar as estratégias criadas para as vitórias.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-[10px] text-slate-400 text-center border-t border-slate-200 pt-2 mt-4">
+                            Cartilha de Metodologias Ativas • Matemática
+                        </div>
+                        <div class="page-corner"></div>
+                    </div>
+
+                    <!-- BACK COVER -->
+                    <div class="page-side cover-back flex flex-col justify-between items-center text-center p-8 relative">
+                        <div class="w-full border-b border-amber-500/30 pb-4">
+                            <span class="text-xs uppercase tracking-widest text-amber-400 font-bold">Conselho Editorial</span>
+                        </div>
+
+                        <div class="my-auto py-4">
+                            <span class="text-4xl text-amber-400 mb-4 block"><i class="fa-solid fa-graduation-cap"></i></span>
+                            <h3 class="text-lg font-bold text-white mb-2">Educação Ativa & Inovação</h3>
+                            <p class="text-xs text-slate-300 max-w-xs mx-auto leading-relaxed">
+                                Esta publicação visa subsidiar professores e coordenadores em sua busca diária por uma escola integrada, onde o conhecimento científico floresce no debate livre, lúdico e consciente.
+                            </p>
+                        </div>
+
+                        <div class="w-full text-center border-t border-amber-500/30 pt-4 text-[9px] text-slate-400">
+                            <p>© 2026 Divisão de Tecnologia Pedagógica de Ensino Médio.</p>
+                            <p class="mt-1">Todos os direitos reservados à Coletânea Práticas do Ensino Ativo.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Interactive Navigation Control -->
+    <footer class="mt-4 flex flex-col items-center gap-4 z-10 w-full max-w-md">
+        <!-- Progress Bar Indicator -->
+        <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+            <div id="progress-bar" class="bg-amber-500 h-full w-[12.5%] transition-all duration-300"></div>
+        </div>
+        
+        <div class="flex items-center justify-between w-full text-white text-xs px-2">
+            <span id="page-label">Capa</span>
+            <span id="page-num-label">Página 1 de 8</span>
+        </div>
+
+        <div class="flex gap-4">
+            <button id="prevBtn" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-white py-2.5 px-6 rounded-full font-bold border border-slate-700 flex items-center gap-2 transition duration-200">
+                <i class="fa-solid fa-circle-chevron-left text-amber-500"></i> Anterior
+            </button>
+            <button id="playShowcase" class="bg-amber-600 hover:bg-amber-500 text-white p-2.5 rounded-full flex items-center justify-center transition duration-200" title="Apresentação automática (Folhear)">
+                <i class="fa-solid fa-play"></i>
+            </button>
+            <button id="nextBtn" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-white py-2.5 px-6 rounded-full font-bold border border-slate-700 flex items-center gap-2 transition duration-200">
+                Próximo <i class="fa-solid fa-circle-chevron-right text-amber-500"></i>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Script de lógica de animação tridimensional e interações -->
+    <script>
+        const leaves = [
+            document.getElementById('leaf0'),
+            document.getElementById('leaf1'),
+            document.getElementById('leaf2'),
+            document.getElementById('leaf3')
+        ];
+
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const playShowcaseBtn = document.getElementById('playShowcase');
+        const progressBar = document.getElementById('progress-bar');
+        const pageLabel = document.getElementById('page-label');
+        const pageNumLabel = document.getElementById('page-num-label');
+
+        let currentLeafIndex = 0; // 0 a 3
+        const totalLeaves = leaves.length;
+        let autoPlayInterval = null;
+
+        // Atualizar visualização 3D das páginas e z-index
+        function updateBookState() {
+            leaves.forEach((leaf, idx) => {
+                if (idx < currentLeafIndex) {
+                    // Já virada para a esquerda
+                    leaf.classList.add('flipped');
+                    leaf.style.zIndex = idx;
+                } else {
+                    // Ainda à direita
+                    leaf.classList.remove('flipped');
+                    leaf.style.zIndex = totalLeaves - idx;
+                }
+            });
+
+            // Atualiza indicadores visuais de progresso
+            const percent = ((currentLeafIndex * 2 + 1) / (totalLeaves * 2)) * 100;
+            progressBar.style.width = `${percent}%`;
+
+            // Atualizar os nomes das páginas nos controles inferiores
+            const pageTexts = [
+                "Capa",
+                "Introdução / Pág. 01",
+                "Bases Teóricas / Pág. 02",
+                "Metodologia / Pág. 03",
+                "Enigma de Funções / Pág. 04",
+                "Batalha Naval / Pág. 05",
+                "Roteiro / Pág. 06",
+                "Contra Capa"
+            ];
+
+            const leftPageText = pageTexts[currentLeafIndex * 2] || "Capa";
+            const rightPageText = pageTexts[currentLeafIndex * 2 + 1] || "Contra Capa";
+            pageLabel.innerText = `${leftPageText} | ${rightPageText}`;
+            pageNumLabel.innerText = `Lâmina ${currentLeafIndex + 1} de ${totalLeaves}`;
+
+            // Desabilitar botões nos extremos
+            prevBtn.disabled = currentLeafIndex === 0;
+            prevBtn.style.opacity = currentLeafIndex === 0 ? '0.4' : '1';
+            nextBtn.disabled = currentLeafIndex === totalLeaves - 1;
+            nextBtn.style.opacity = currentLeafIndex === totalLeaves - 1 ? '0.4' : '1';
+        }
+
+        // Funções de navegação
+        function goNext() {
+            if (currentLeafIndex < totalLeaves - 1) {
+                currentLeafIndex++;
+                updateBookState();
+            } else {
+                stopAutoPlay();
+            }
+        }
+
+        function goPrev() {
+            if (currentLeafIndex > 0) {
+                currentLeafIndex--;
+                updateBookState();
+            } else {
+                stopAutoPlay();
+            }
+        }
+
+        // Permitir folhear clicando nas próprias folhas
+        leaves.forEach((leaf, index) => {
+            leaf.addEventListener('click', (e) => {
+                // Impede clique duplo confuso
+                e.stopPropagation();
+                
+                // Se folha clicada for a que está no topo à direita, avança
+                if (index === currentLeafIndex) {
+                    goNext();
+                } 
+                // Se a folha clicada for a imediatamente virada à esquerda, volta
+                else if (index === currentLeafIndex - 1) {
+                    goPrev();
+                }
+            });
+        });
+
+        // Controles de botões
+        nextBtn.addEventListener('click', goNext);
+        prevBtn.addEventListener('click', goPrev);
+
+        // Função de apresentação automática
+        function startAutoPlay() {
+            playShowcaseBtn.innerHTML = `<i class="fa-solid fa-pause"></i>`;
+            playShowcaseBtn.classList.replace('bg-amber-600', 'bg-red-600');
+            
+            autoPlayInterval = setInterval(() => {
+                if (currentLeafIndex < totalLeaves - 1) {
+                    goNext();
+                } else {
+                    // Volta ao início para repetir em loop
+                    setTimeout(() => {
+                        currentLeafIndex = 0;
+                        updateBookState();
+                    }, 1500);
+                }
+            }, 3000);
+        }
+
+        function stopAutoPlay() {
+            if (autoPlayInterval) {
+                clearInterval(autoPlayInterval);
+                autoPlayInterval = null;
+                playShowcaseBtn.innerHTML = `<i class="fa-solid fa-play"></i>`;
+                playShowcaseBtn.classList.replace('bg-red-600', 'bg-amber-600');
+            }
+        }
+
+        playShowcaseBtn.addEventListener('click', () => {
+            if (autoPlayInterval) {
+                stopAutoPlay();
+            } else {
+                startAutoPlay();
+            }
+        });
+
+        // Estado inicial
+        updateBookState();
+    </script>
+</body>
+</html>
